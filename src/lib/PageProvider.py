@@ -54,34 +54,44 @@ class PageProvider:
                     page = Page(site, update_html_to_unicode(page_name))
                     self.treat_page(page)
 
-    def page_by_xml(self, source, regex=None, site=None, folder='dumps', include=None, exclude=None,
-                    title_include=None, title_exclude=None, namespaces=None, list_false_translations=False,
-                    page_name_subst=None):
+    def page_by_xml(
+        self,
+        source,
+        regex=None,
+        site=None,
+        folder='dumps',
+        include=None,
+        exclude=None,
+        title_include=None,
+        title_exclude=None,
+        namespaces=None,
+        list_false_translations=False,
+        page_name_subst=None
+    ):
         if self.debug_level > 1:
             print(inspect.currentframe())
         if site is None:
             site = self.site
         if not source:
-            print(' Dump non précisé')
+            print(' Dump not mentioned')
             return
         source = source.replace('wikipedia', 'wiki')
         file_name = ''
         if source.find('*') != -1:
             file_name = [f for f in os.listdir(folder) if re.match(source, f)]
         if len(file_name) == 0:
-            print(f' Dump introubable : {source}')
+            print(f' Dump not found: {source}')
             return
         file_name = file_name[0]
         if self.debug_level > 0:
-            print(f' Dump trouvé : {file_name}')
+            print(f' Dump found: {file_name}')
         from pywikibot import xmlreader
         dump = xmlreader.XmlDump(f'{folder}/{file_name}')
         parser = dump.parse()
         for entry in parser:
             if list_false_translations:
                 for lang in ['frm', 'fro']:
-                    section_position = entry.text.find(
-                        '{{langue|' + lang + '}}')
+                    section_position = entry.text.find('{{langue|' + lang + '}}')
                     if section_position != -1 and section_position < entry.text.find('{{S|traductions}}'):
                         self.outputFile.write((entry.title + '\n'))
 
@@ -133,12 +143,11 @@ class PageProvider:
         pages_list=False,
         linked=False
     ):
+        print(category)
         if namespaces is None:
             namespaces = [0]
-        page_ids = 50
         if site is None:
             site = self.site
-        print(category)
         cat = pywikibot.Category(site, category)
         pages = list(cat.articles(recurse=False))
         if namespaces == [0]:
@@ -149,9 +158,10 @@ class PageProvider:
         else:
             if self.debug_level > 0:
                 print('  CategorizedPageGenerator')
-            gen = pagegenerators.CategorizedPageGenerator(
-                cat, recurse=recursive, namespaces=namespaces)
+            gen = pagegenerators.CategorizedPageGenerator(cat, recurse=recursive, namespaces=namespaces)
         modify = False
+        page_ids = 50
+
         for page in pagegenerators.PreloadingGenerator(gen, page_ids):
             if self.debug_level > 2:
                 print(f'  {page.title()}')
@@ -170,6 +180,7 @@ class PageProvider:
                     self.outputFile.write((page.title() + '\n'))
                 else:
                     self.treat_page_if_name(page.title(), names, not_names)
+
         subcat = cat.subcategories(recurse=recursive != False)
         for subcategory in subcat:
             if self.debug_level > 0:
@@ -183,14 +194,26 @@ class PageProvider:
                     for notCatName in exclude:
                         if subcategory.title().find(notCatName) != -1:
                             if self.debug_level > 0:
-                                print(f' {notCatName} ignoré')
+                                print(f' {notCatName} ignored')
                             modify = False
                 if modify:
                     pages = subcategory.articles()
                     for page in pagegenerators.PreloadingGenerator(pages, page_ids):
                         if namespaces is None or page.namespace() in namespaces:
-                            self.treat_page_if_name(
-                                page.title(), names, not_names)
+                            self.treat_page_if_name(page.title(), names, not_names)
+
+    def pages_by_discussion_cat(self, category):
+        print(category)
+        site = self.site
+        cat = pywikibot.Category(site, category)
+        discussion_pages = list(cat.articles(recurse=False, namespaces=[1]))
+
+        for discussion_page in discussion_pages:
+            page = Page(self.site, discussion_page.title().replace('Discussion:', ''))
+            if page is None:
+                print(f' {discussion_page.title()} page not found')
+            else:
+                self.treat_page(page)
 
     def treat_page_if_name(self, page_name, names=None, not_names=None):
         page = Page(self.site, page_name)
@@ -199,20 +222,28 @@ class PageProvider:
         elif names is not None:
             for name in names:
                 if self.debug_level > 1:
-                    print(f' {name} trouvé')
+                    print(f' {name} found')
                 if page_name.find(name) != -1:
                     self.treat_page(page)
                     return
         else:
             for notName in not_names:
                 if self.debug_level > 1:
-                    print(f' {notName} ignoré')
+                    print(f' {notName} ignored')
                 if page_name.find(notName) == -1:
                     self.treat_page(page)
                     return
 
     # [[Special:WhatLinksHere]] with link
-    def pages_by_untranscluded_link(self, page_name, after_page=None, site=None, namespaces=None, is_linked=False, only_template_inclusion=True):
+    def pages_by_untranscluded_link(
+        self,
+        page_name,
+        after_page=None,
+        site=None,
+        namespaces=None,
+        is_linked=False,
+        only_template_inclusion=True
+    ):
         if namespaces is None:
             namespaces = [0, 10]
         if site is None:
@@ -235,7 +266,15 @@ class PageProvider:
                 is_after_page = True
 
     # [[Special:WhatLinksHere]] with transclude
-    def pages_by_link(self, page_name, after_page=None, site=None, namespaces=None, is_linked=False, only_template_inclusion=True):
+    def pages_by_link(
+        self,
+        page_name,
+        after_page=None,
+        site=None,
+        namespaces=None,
+        is_linked=False,
+        only_template_inclusion=True
+    ):
         if namespaces is None:
             namespaces = [0, 10]
         if site is None:
@@ -323,8 +362,15 @@ class PageProvider:
             yield item[0]
 
     # [[Special:Contributions]]: the last pages touched by a user
-    def pages_by_user(self, username, number_of_pages_to_treat=None, after_page=None, regex=None, not_regex=None,
-                      site=None, namespaces=None):
+    def pages_by_user(
+        self,
+        username,
+        number_of_pages_to_treat=None,
+        after_page=None,
+        regex=None,
+        not_regex=None,
+        site=None, namespaces=None
+    ):
         if site is None:
             site = self.site
         modify = False
@@ -418,7 +464,7 @@ class PageProvider:
             self.treat_page(page)
 
     # *** Tested methods ***
-    # TODO: impossible de parser une page spéciale ainsi (et pywikibot.site.BaseSite.postForm is deprecated)
+    # TODO: impossible to parse a special page like this (and pywikibot.site.BaseSite.postForm is deprecated)
     def pages_by_custom(self, site=None):
         if site is None:
             site = self.site

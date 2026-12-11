@@ -76,7 +76,7 @@ def treat_page(page):
         return
     current_page_content = get_content_from_page(page, 'All')
     if current_page_content is None:
-        print(' page_content illisible')
+        print(' page_content is none (ex: redirection)')
         return
     current_page = current_page_content
 
@@ -205,7 +205,10 @@ def main(*args) -> int:
             treat_page_by_name(f'User:{username}/test unitaire')
         elif sys.argv[1] in ['-page', '-p']:
             treat_all_namespaces = True
-            treat_page_by_name('SIMP J013656.5+093347')
+            if len(sys.argv) > 2:
+                treat_page_by_name(update_html_to_unicode(sys.argv[2]))
+            else:
+                treat_page_by_name('SIMP J013656.5+093347')
         elif sys.argv[1] in ['-file', '-txt']:
             p.pages_by_file(f'lists/articles_{site_language}_{site_family}.txt')
         elif sys.argv[1] in ['-dump', '-xml']:
@@ -220,9 +223,12 @@ def main(*args) -> int:
                 p.pages_by_search('insource:/| *display-authors *= *etal */')
         elif sys.argv[1] in ['-link', '-l', '-template', '-m']:
             p.pages_by_link('Modèle:citar web')
-        elif sys.argv[1] in ['-category', '-cat']:
-            after_page = sys.argv[2] if len(sys.argv) > 2 else ''
-            p.pages_by_cat('Page du modèle Article comportant une erreur', namespaces=None, after_page=after_page)
+        elif sys.argv[1] in ['-category', '-cat', '-c']:
+            if len(sys.argv) > 2:
+                after_page = sys.argv[3] if len(sys.argv) > 3 else ''
+                p.pages_by_cat(update_html_to_unicode(sys.argv[2]), namespaces=[0], recursive=1, after_page=after_page)
+            else:
+                p.pages_by_discussion_cat('À faire')
         elif sys.argv[1] == '-redirects':
             p.pages_by_redirects()
         elif sys.argv[1] == '-all':
