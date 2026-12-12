@@ -617,7 +617,7 @@ def log(source):
 
 
 def stop_required(username, site):
-    page_content = get_content_from_page_name(f'User talk:{username}', site)
+    page_content = get_content_from_page_name(f'User talk:{username}', site, allowed_namespaces=['User talk:'])
     if page_content is None:
         return
     if page_content != u"{{/Stop}}":
