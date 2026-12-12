@@ -520,9 +520,9 @@ def treat_page(page):
                                                         str(int(NumLecon) + 1), page_lecon)
                                         final_page_content = final_page_content + page_content
                                         page_content = ''
-                    else:  # Pas de leçon
+                    else:
                         print('Pas de leçon : ')
-                        print(lecon.encode(config.console_encoding, 'replace'))
+                        print(lecon)
                         print('dans : ')
                         print(page_name)
                         # input('Attente')

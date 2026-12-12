@@ -888,8 +888,7 @@ def add_pronunciation(page_content, language_code, section, line_content):
         try:
             section_limit = str(sections_in_page[o][0])
         except UnicodeEncodeError:
-            print('UnicodeEncodeError (relancer en Python3)',
-                  o, sections_in_page[o][0])
+            print('UnicodeEncodeError (ex: Python2)', o, sections_in_page[o][0])
             return page_content
         o -= 1
         if debug_level > 1:

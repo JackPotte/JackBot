@@ -606,8 +606,7 @@ def search_doubles(page_content, parameter):
     regex = r'{{' + parameter[1] + r'[^\n]*{{' + parameter[1]
     while re.search(regex, page_content):
         # TODO: final_page_content = page_content[:], page_content = page_content[:]
-        print(page_content[re.search(regex, page_content).start():re.search(regex, page_content).end()].encode(
-            config.console_encoding, 'replace'))
+        print(page_content[re.search(regex, page_content).start():re.search(regex, page_content).end()])
     return f'{page_content}'
 
 
@@ -622,42 +621,30 @@ def stop_required(username, site):
     if page_content is None:
         return
     if page_content != u"{{/Stop}}":
-        pywikibot.output(
-            "\n*** \03<<yellow>>Arrêt d'urgence demandé\03<<default>> ***")
+        pywikibot.output("\n*** \03<<yellow>>Emergency stop required\03<<default>> ***")
         exit(0)
+    elif debug_level > 1:
+        print('no stop')
 
 
 def save_page(current_page, page_content, summary, is_minor=True):
     result = "ok"
     if debug_level > 0:
         pywikibot.output(f"\n\03<<blue>>{summary}\03<<default>>")
-        pywikibot.output(
-            "\n\03<<red>>---------------------------------------------------\03<<default>>")
-        if len(page_content) < 6000:
-            try:
-                print(page_content)
-            except UnicodeEncodeError:
-                print(page_content.encode(config.console_encoding, 'replace'))
+        pywikibot.output("\n\03<<red>>---------------------------------------------------\03<<default>>")
+        max_char_to_display = 5000
+        if len(page_content) < max_char_to_display:
+            print(page_content)
         else:
-            page_size = 5000
-            try:
-                print(page_content[:page_size])
-                print('\n[...]\n')
-                print(page_content[len(page_content) - page_size:])
-            except UnicodeEncodeError as e:
-                print(e)
-                print(page_content[:page_size].encode(
-                    config.console_encoding, 'replace'))
-                print('\n[...]\n')
-                print(page_content[len(
-                    page_content) - page_size:].encode(config.console_encoding, 'replace'))
-        result = input(
-            '\nSauvegarder [[' + current_page.title() + ']] ? (o/n) ')
+            print(page_content[:max_char_to_display])
+            print('\n[...]\n')
+            print(page_content[len(page_content) - max_char_to_display:])
+        result = input('\nSave [[' + current_page.title() + ']]? (y/n) ')
     if str(result) not in ['n', 'no', 'non']:
-        if current_page.title().find(f'{username}/') == -1:
+        if username not in current_page.title():
             stop_required(username, site)
         if not summary:
-            summary = '[[Wiktionnaire:Structure des articles|Autoformatage]]'
+            summary = 'Autoformat'
         try:
             current_page.put(page_content, summary=summary, minor=is_minor)
         except pywikibot.exceptions.NoPageError as e:
@@ -692,7 +679,7 @@ def is_patrolled(version):
         # eg: [{'timestamp': '2017-07-25T02:26:15Z', 'user': '27.34.18.159'}]
         print(version)
     if debug_level > 0:
-        print(' user: ') + version[0]['user']
+        print(' user: ' + version[0]['user'])
     return False
     # admins = site.allusers(group='sysop')  #<pywikibot.data.api.ListGenerator object at 0x7f6ebc521fd0>
     # patrollers = site.allusers(group='patrollers')

@@ -33,10 +33,13 @@ from PageProvider import *
 # Global variables
 debug_level = 0
 debug_aliases = ['-debug', '-d']
-for debugAlias in debug_aliases:
-    if debugAlias in sys.argv:
+for debug_alias in debug_aliases:
+    if debug_alias in sys.argv:
         debug_level = 1
-        sys.argv.remove(debugAlias)
+        sys.argv.remove(debug_alias)
+if '-d2' in sys.argv:
+    debug_level = 2
+    sys.argv.remove('-d2')
 
 site_language, site_family, site = get_site_by_file_name(__file__)
 username = config.usernames[site_family][site_language]
