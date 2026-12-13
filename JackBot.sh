@@ -1,8 +1,10 @@
 #!/bin/bash
 
-#== Native scripts ==
+#== PWB native scripts ==
 #python core/pwb.py replace       -lang:commons -family:commons -file:articles_commons_txt "[[Category:PDF Wikibooks]]" "[[Category:English Wikibooks PDF]]"
 #python core/pwb.py replace       -lang:fr -family:wikibooks -search " renvoit " " renvoie "
+#python core/pwb.py replace       -lang:fr -family:wikipedia -ns:0 -search "février 20222" "février 2022"
+#python core/pwb.py replace       -lang:fr -family:wikipedia -ns:0 "2 février 0222" "février 2022" -search:"insource: /2 février 0222/"
 #python core/pwb.py replace       -lang:en -family:wiktionary -page:na -regex "(\([^)}\n]*{{ISBN\|[^)}\n]+}})\n" "\1)\n"
 #python core/pwb.py replace       -lang:en -family:wiktionary -search:"insource: /\([^\n)]+ISBN[^)]+\n/" -regex "(\([^)}\n]*{{ISBN\|[^)}\n]+}})([^)}\n]+)\n" "\1)\2\n"
 #python core/pwb.py movepages     -lang:fr -family:wiktionary -pairsfile:"articles_fr_wiktionary.txt" -noredirect
@@ -81,6 +83,9 @@
 #python core/pwb.py src/wiktionary/fr_wiktionary_format_py -u Escarbot revocation 1000
 
 #=== Current daily global operations ===
+ruff check --fix
+python tests/fr_wiktionary_functions_test.py
+
 python core/pwb.py src/en_wikibooks_format -nocat
 python core/pwb.py src/fr_wikibooks_format -nocat
 python core/pwb.py src/fr_wikiversity_format -nocat

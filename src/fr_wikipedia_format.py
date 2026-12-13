@@ -223,7 +223,7 @@ def main(*args) -> int:
             if len(sys.argv) > 2:
                 p.pages_by_search(sys.argv[2], namespaces=[0])
             else:
-                p.pages_by_search('insource:/| *display-authors *= *etal */')
+                p.pages_by_search('insource:/\d, 20\d\d*/')
         elif sys.argv[1] in ['-link', '-l', '-template', '-m']:
             p.pages_by_link('Modèle:citar web')
         elif sys.argv[1] in ['-category', '-cat', '-c']:
@@ -242,8 +242,7 @@ def main(*args) -> int:
         elif sys.argv[1] == '-nocat':
             p.pages_by_special_not_categorized()
         elif sys.argv[1] == '-lint':
-            p.pages_by_special_lint(
-                lint_categories='missing-end-tag', namespaces=[0])
+            p.pages_by_special_lint(lint_categories='missing-end-tag', namespaces=[0])
         elif sys.argv[1] == '-extlinks':
             p. pages_by_special_link_search('www.dmoz.org')
         else:
