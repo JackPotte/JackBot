@@ -1,23 +1,25 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 This script formats the Wikibooks pages
 """
 
 import os
 import sys
-from pywikibot import config, Page, User
+
+from pywikibot import Page, config
+
 # JackBot
 dir_src = os.path.dirname(__file__)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 
 # Global variables
 debug_level = 0
@@ -173,7 +175,7 @@ def main(*args) -> int:
             p.pages_by_file(f'lists/articles_{site_language}_{site_family}.txt')
         elif sys.argv[1] in ['-dump', '-xml']:
             regex = sys.argv[2] if len(sys.argv) > 2 else r''
-            p.page_by_xml(site_language + site_family + '\-.*xml', regex)
+            p.page_by_xml(site_language + site_family + r'\-.*xml', regex)
         elif sys.argv[1] == '-u':
             user = sys.argv[2] if len(sys.argv) > 2 else username
             p.pages_by_user(f'User:{user}', number_of_pages_to_treat=10000)

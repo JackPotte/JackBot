@@ -1,14 +1,14 @@
 #!/usr/bin/env python
-# coding: utf-8
 
 
 import datetime
 import inspect
 import os
-import sys
 import re
+import sys
+
 import pywikibot
-from pywikibot import config, Page, pagegenerators
+from pywikibot import Page, pagegenerators
 
 # JackBot
 dir_wt = os.path.dirname(__file__)
@@ -27,7 +27,7 @@ class PageProvider:
     def __init__(self, treat_page, site, debug_level):
         self.treat_page = treat_page
         self.site = site
-        ouput_file_path = f'lists/articles_{str(site.lang)}_{str(site.family)}.txt'
+        ouput_file_path = f'lists/articles_{site.lang!s}_{site.family!s}.txt'
         self.debug_level = debug_level
         if (os.path.isfile(ouput_file_path)):
             self.outputFile = open(ouput_file_path, 'a')
@@ -93,7 +93,7 @@ class PageProvider:
                 for lang in ['frm', 'fro']:
                     section_position = entry.text.find('{{langue|' + lang + '}}')
                     if section_position != -1 and section_position < entry.text.find('{{S|traductions}}'):
-                        self.outputFile.write((entry.title + '\n'))
+                        self.outputFile.write(entry.title + '\n')
 
             if not namespaces and entry.title.find(':') == -1:
                 page_content = entry.text
@@ -111,23 +111,17 @@ class PageProvider:
                         # print(re.escape(regex.replace('PAGENAME', entry.title[:page_nameSubst])))
                         if page_name_subst is None:
                             if re.search(regex, page_content, re.DOTALL):
-                                self.outputFile.write((entry.title + '\n'))
+                                self.outputFile.write(entry.title + '\n')
                         elif re.search(re.escape(regex.replace('PAGENAME', entry.title[:page_name_subst])),
                                        page_content, re.DOTALL):
-                            self.outputFile.write((entry.title + '\n'))
+                            self.outputFile.write(entry.title + '\n')
                     elif (
                         include
                         and exclude
                         and include in page_content
                         and exclude not in page_content
-                    ):
-                        self.outputFile.write((entry.title + '\n'))
-                    elif include and include in page_content and not exclude:
-                        self.outputFile.write((entry.title + '\n'))
-                    elif exclude and exclude not in page_content and not include:
-                        self.outputFile.write((entry.title + '\n'))
-                    elif not include and not exclude:
-                        self.outputFile.write((entry.title + '\n'))
+                    ) or include and include in page_content and not exclude or exclude and exclude not in page_content and not include or not include and not exclude:
+                        self.outputFile.write(entry.title + '\n')
         self.outputFile.close()
 
     def pages_by_cat(
@@ -173,11 +167,11 @@ class PageProvider:
                     for linked_page in pagegenerators.PreloadingGenerator(gen2, page_ids):
                         if pages_list:
                             self.outputFile.write(
-                                (linked_page.title() + '\n'))
+                                linked_page.title() + '\n')
                         else:
                             self.treat_page(linked_page)
                 elif pages_list:
-                    self.outputFile.write((page.title() + '\n'))
+                    self.outputFile.write(page.title() + '\n')
                 else:
                     self.treat_page_if_name(page.title(), names, not_names)
 
@@ -345,7 +339,7 @@ class PageProvider:
         # Génère les self.treatPages récentes de la dernière journée
         time_after_last_edition = 30  # minutes
 
-        date_now = datetime.datetime.now(datetime.timezone.utc)
+        date_now = datetime.datetime.now(datetime.UTC)
         # Date de la plus récente self.treat_page à récupérer
         date_start = date_now - \
                 datetime.timedelta(minutes=time_after_last_edition)

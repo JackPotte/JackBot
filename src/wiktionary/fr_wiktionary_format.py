@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script formate les pages du Wiktionnaire, tous les jours après minuit depuis le serveur Toolforge de Wikimedia :
 1) Crée les redirections d'apostrophe dactylographique vers apostrophe typographique.
@@ -21,8 +20,9 @@ Tests sur http://fr.wiktionary.org/w/index.php?title=Utilisateur%3AJackBot%2Ftes
 import os
 import re
 import sys
+
 import pywikibot
-from pywikibot import config, Page
+from pywikibot import Page, config
 
 # JackBot
 dir_wt = os.path.dirname(__file__)
@@ -31,16 +31,17 @@ sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
 sys.path.append(os.path.join(dir_src, 'wiktionary'))
 #from src.lib import get_content_from_page_name, update_html_to_unicode, get_site_by_file_name
-from lib import *
-from html2unicode import *
 from default_sort import *
+from fr_wiktionary_functions import *
+from fr_wiktionary_templates import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 from wiktionary import *
-from fr_wiktionary_functions import *
-from fr_wiktionary_templates import *
 
 # Global variables
 debug_level = 0
@@ -186,8 +187,8 @@ def treat_page(page):
                 homophones, homophones_start, homophones_end = getSection(language_section, 'homophones')
                 if debug_level > 1:
                     input(homophones)
-                output_file.write((homophones.replace('==== {{S|homophones|fr}} ====\n', '').replace(
-                    '=== {{S|homophones|fr}} ===\n', '')))
+                output_file.write(homophones.replace('==== {{S|homophones|fr}} ====\n', '').replace(
+                    '=== {{S|homophones|fr}} ===\n', ''))
             return
 
         page_content, summary = add_banner_see(page_name, page_content, summary)

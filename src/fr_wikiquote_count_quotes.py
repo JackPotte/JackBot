@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 This script counts the number of quotes.
 
@@ -44,6 +43,7 @@ import operator
 import re
 import sys
 import time
+
 import pywikibot
 from pywikibot import pagegenerators
 
@@ -105,7 +105,7 @@ def replace_template(piece):
     return piece['title'] if len(piece['parts']) == 0 else piece['parts'][0][1]
 
 
-class Global(object):
+class Global:
     def __init__(self):
         self.lang = None
 
@@ -440,7 +440,7 @@ def generate_output(quotes):
     return [output, total_count, len(article_count)]
 
 
-class Main(object):
+class Main:
     # Options
     __start = None
     __number = None

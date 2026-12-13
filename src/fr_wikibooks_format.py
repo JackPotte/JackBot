@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script formate les articles de Wikilivres
 """
@@ -7,18 +6,21 @@ Ce script formate les articles de Wikilivres
 
 import os
 import sys
-from pywikibot import config, Page, User
+
+from pywikibot import Page, config
+
 # JackBot
 dir_src = os.path.dirname(__file__)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 
 # Global variables
 debug_level = 0
@@ -160,7 +162,7 @@ def main(*args) -> int:
             regex = r'{{[Mm]éta-étiquette *\|[^}]*text-align: center'
             if len(sys.argv) > 2:
                 regex = sys.argv[2]
-            p.page_by_xml(site_language + site_family + '\-.*xml', regex)
+            p.page_by_xml(site_language + site_family + r'\-.*xml', regex)
         elif sys.argv[1] == '-u':
             p.pages_by_user(f'User:{username}')
         elif sys.argv[1] in ['-search', '-s', '-r']:

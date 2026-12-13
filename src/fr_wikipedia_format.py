@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script :
 #     Vérifie tous les hyperliens, les marque comme {{lien brisé}} le cas échéant, et traduit leurs modèles en français
@@ -16,19 +15,22 @@ ou : python cosmetic_changes.py -lang:"fr" -recentchanges
 import os
 import re
 import sys
-from pywikibot import config, Page, User
+
+from pywikibot import Page, config
+
 # JackBot
 dir_src = os.path.dirname(__file__)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from html2unicode import *
 from hyperlynx import *
-from templates_translator import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+from templates_translator import *
+
+from lib import *
 
 # Global variables
 debug_level = 0
@@ -75,7 +77,7 @@ def treat_page(page):
         return
     if not treat_all_namespaces and page.namespace() != 0 and page_name.find(username) == -1 \
             and page_name.find('Template:Cite pmid/') == -1:
-        print(f' not Cite pmid: {str(page.namespace())}')
+        print(f' not Cite pmid: {page.namespace()!s}')
         return
     current_page_content = get_content_from_page(page, 'All')
     if current_page_content is None:
@@ -223,7 +225,7 @@ def main(*args) -> int:
             if len(sys.argv) > 2:
                 p.pages_by_search(sys.argv[2], namespaces=[0])
             else:
-                p.pages_by_search('insource:/\d, 20\d\d*/')
+                p.pages_by_search(r'insource:/\d, 20\d\d*/')
         elif sys.argv[1] in ['-link', '-l', '-template', '-m']:
             p.pages_by_link('Modèle:citar web')
         elif sys.argv[1] in ['-category', '-cat', '-c']:

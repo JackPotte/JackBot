@@ -1,5 +1,4 @@
 #!/usr/bin/python
-# coding: utf-8
 """
 This script archives talk pages in subpages
 """
@@ -9,13 +8,21 @@ import os
 import re
 import sys
 import time
+
 import pywikibot
 from pywikibot import Page
+
 # JackBot
 dir_src = os.path.dirname(__file__)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
-from page_functions import get_content_from_page, get_global_variables, get_section_by_title, get_sections_titles, save_page
+from page_functions import (
+    get_content_from_page,
+    get_global_variables,
+    get_section_by_title,
+    get_sections_titles,
+    save_page,
+)
 
 
 class TalkArchiver:
@@ -75,7 +82,7 @@ class TalkArchiver:
 
         if inactivity_duration < self.days_before_archiving:
             if self.debug_level > 0:
-                print(f' No change: the page has been modified in the last days: {str(inactivity_duration)}')
+                print(f' No change: the page has been modified in the last days: {inactivity_duration!s}')
             return
 
         page_content = get_content_from_page(page, self.namespaces)
@@ -103,7 +110,7 @@ class TalkArchiver:
 
         if page_content == page.get():
             if self.debug_level > 0:
-                print(f' No change after archive')
+                print(' No change after archive')
             return
 
         # TODO Wikipedia archives per month
@@ -118,7 +125,7 @@ class TalkArchiver:
         save_page(page, page_content, summary)
 
         if self.debug_level > 1:
-            print(f' End of page treatment')
+            print(' End of page treatment')
         return
 
 

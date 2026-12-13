@@ -1,13 +1,14 @@
 #!/usr/bin/env python
-# coding: utf-8
 
 
 import codecs
 import datetime
 import re
 import time
+
 import pywikibot
-from pywikibot import config, Page, User
+from pywikibot import Page, User, config
+
 # JackBot
 from lib import *
 
@@ -30,7 +31,7 @@ def get_global_variables(args):
         elif option in ['-page', '-p']:
             page_name = value
         elif option in ['-test', '-t']:
-            page_name = f'User:JackBot/test'
+            page_name = 'User:JackBot/test'
 
     site = pywikibot.Site(site_language, site_family)
     user_name = config.usernames[site_family][site_language]
@@ -98,10 +99,10 @@ def date_plus_month(months):
 
 def time_after_last_edition(page):
     try:
-        last_edit_time = page.getVersionHistory()[0][1]
-    except TypeError as e:
+        last_edit_time = page.getVersionHistoryTable()[0][1]
+    except TypeError:
         return 0
-    except pywikibot.exceptions.NoPageError as e:
+    except pywikibot.exceptions.NoPageError:
         return 0
     if debug_level > 1:
         print(last_edit_time)  # Zulu format, ex: 2017-07-29T21:57:34Z
@@ -115,14 +116,14 @@ def time_after_last_edition(page):
         int(match_time[5]),
         int(match_time[6]),
     )
-    datetime_now = datetime.datetime.now(datetime.timezone.utc)
+    datetime_now = datetime.datetime.now(datetime.UTC)
     diff_last_edit_time = datetime_now - date_last_edit_time
     return diff_last_edit_time.seconds / 60 + diff_last_edit_time.days * 24 * 60
 
 
 def has_more_than_time(page, time_after_last_edition=60):  # minutes
     if page.exists():
-        date_now = datetime.datetime.now(datetime.timezone.utc)
+        date_now = datetime.datetime.now(datetime.UTC)
         max_date = date_now - \
             datetime.timedelta(minutes=time_after_last_edition)
         has_more_than_time = str(
@@ -199,7 +200,7 @@ def get_content_from_page(page, allowed_namespaces=None):
 
     if isinstance(allowed_namespaces, list):
         if debug_level > 1:
-            print(f' namespace : {str(page.namespace())}')
+            print(f' namespace : {page.namespace()!s}')
         condition = page.namespace() in allowed_namespaces or is_test_page(page.title())
     elif allowed_namespaces == 'All':
         if debug_level > 1:
@@ -620,7 +621,7 @@ def stop_required(username, site):
     page_content = get_content_from_page_name(f'User talk:{username}', site, allowed_namespaces=['User talk:'])
     if page_content is None:
         return
-    if page_content != u"{{/Stop}}":
+    if page_content != "{{/Stop}}":
         pywikibot.output("\n*** \03<<yellow>>Emergency stop required\03<<default>> ***")
         exit(0)
     elif debug_level > 1:
@@ -705,13 +706,13 @@ def cancel_edition(page, cancel_user, summary=''):
             return ''
         else:
             i = 0
-            while page.getVersionHistory()[i][2] == user_name:
+            while page.getVersionHistoryTable()[i][2] == user_name:
                 i += 1
                 if debug_level > 1:
                     print(i)
             if i > 0:
                 old_page_content = get_old_page_content(
-                    page, page.getVersionHistory()[i][0])
+                    page, page.getVersionHistoryTable()[i][0])
         if debug_level > 2:
             input(old_page_content)
     elif page.userName() == user_name:
@@ -787,7 +788,7 @@ def get_section_by_title(page_content, section_title_regex, section_level=2):
     if page_content.find('\n') == -1:
         if debug_level > 0:
             print(
-                f' Without next section. start: {str(start_position)}, end: {end_position}'
+                f' Without next section. start: {start_position!s}, end: {end_position}'
             )
         return page_content, start_position, end_position
 
@@ -804,14 +805,14 @@ def get_section_by_title(page_content, section_title_regex, section_level=2):
     if not s:
         if debug_level > 0:
             print(
-                f' Without next section2. start: {str(start_position)}, end: {end_position}'
+                f' Without next section2. start: {start_position!s}, end: {end_position}'
             )
         return page_content, start_position, end_position
 
     end_position = delta + s.start()
     page_content = page_content[:end_position]
     if debug_level > 0:
-        print(f' With next section. start: {str(start_position)}, end: {end_position}')
+        print(f' With next section. start: {start_position!s}, end: {end_position}')
 
     return page_content, start_position, end_position
 
@@ -851,7 +852,7 @@ def has_broken_tags(opening_tag, closing_tag, current_page, current_page_content
 
     if debug_level > 0:
         print(
-            f'Broken tag: {opening_tag}={str(opening_count)}, {closing_tag}={str(closing_count)}'
+            f'Broken tag: {opening_tag}={opening_count!s}, {closing_tag}={closing_count!s}'
         )
     return True
 

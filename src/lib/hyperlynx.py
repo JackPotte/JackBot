@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script vérifie toutes les URL des articles de la forme http://, https:// et [// ou incluses dans certains modèles
 (pas tous étant donné leur complexité, car certains incluent des {{{1}}} et {{{2}}} dans leurs URL)
@@ -9,8 +8,9 @@ import re
 import ssl
 import urllib
 import webbrowser
-import requests
+
 import pywikibot
+import requests
 
 try:
     import urllib.request as urllib2
@@ -23,7 +23,7 @@ except ImportError:
 try:
     import urllib.parse as urlparse
 except ImportError:
-    import urlparse
+    pass
 try:
     import http.cookiejar as cookielib
 except ImportError:
@@ -56,7 +56,7 @@ url_ends = [' ', '\n', '[', ']', '{', '}', '<', '>', '|', '^', '\\', '`', '"']
 # url_ends.append('~'    # dans 1ère RFC seulement
 url_limit = len(url_ends)
 # Caractères qui ne peuvent pas être en dernière position d'une URL :
-url_ends2 = ['.', ',', ';', '!', '?', ')', u"'"]
+url_ends2 = ['.', ',', ';', '!', '?', ')', "'"]
 url_limit2 = len(url_ends2)
 
 tag_line = 6
@@ -327,9 +327,9 @@ def treat_broken_links(current_page, summary):
                     try:
                         print(f'*URL : {url}')
                         print(f'*Titre : {titre}')
-                        print(f'*HS : {str(is_broken_link)}')
+                        print(f'*HS : {is_broken_link!s}')
                     except UnicodeDecodeError:
-                        print(f'*HS : {str(is_broken_link)}')
+                        print(f'*HS : {is_broken_link!s}')
                         print("UnicodeDecodeError l 466")
                 if debug_level > 1:
                     input(html_source[:7000])
@@ -656,7 +656,7 @@ def check_url(url, debug_level=0, opener=None):
         html_source = res.read()
         if debug_level > 0:
             print(len(html_source))
-        if html_source != str(''):
+        if html_source != '':
             return str(html_source)
     except UnicodeEncodeError:
         if debug_level > 0:
@@ -693,7 +693,7 @@ def check_url(url, debug_level=0, opener=None):
             html_source = response.read()
             if debug_level > 0:
                 print(len(html_source))
-            if html_source != str(''):
+            if html_source != '':
                 return str(html_source)
         except UnicodeEncodeError:
             if debug_level > 0:
@@ -716,10 +716,10 @@ def check_url(url, debug_level=0, opener=None):
         except urllib2.HTTPError as e:
             if debug_level > 0:
                 print(connection_method + ' : HTTPError %s.' % e.code)
-        except IOError as e:
+        except OSError as e:
             if debug_level > 0:
                 print(connection_method +
-                      ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                      f' : I/O error({e.errno}): {e.strerror}')
         except urllib2.URLError:
             if debug_level > 0:
                 print(connection_method + ' : URLError')
@@ -736,10 +736,10 @@ def check_url(url, debug_level=0, opener=None):
             if debug_level > 0:
                 print(connection_method + ' : CertificateError')
             # pb avec http://losangeles.broadwayworld.com/article/El_Capitan_Theatre_Presents_Disneys_Mars_Needs_Moms_311421_20110304 qui renvoie 301 car son suffixe est facultatif
-    except IOError as e:
+    except OSError as e:
         if debug_level > 0:
             print(connection_method +
-                  ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                  f' : I/O error({e.errno}): {e.strerror}')
     except MemoryError:
         if debug_level > 0:
             print(connection_method + ' : MemoryError')
@@ -759,7 +759,7 @@ def check_url(url, debug_level=0, opener=None):
             html_source = response.read()
             if debug_level > 0:
                 print(len(html_source))
-            if html_source != str(''):
+            if html_source != '':
                 return str(html_source)
         except UnicodeEncodeError:
             if debug_level > 0:
@@ -782,10 +782,10 @@ def check_url(url, debug_level=0, opener=None):
         except urllib2.HTTPError as e:
             if debug_level > 0:
                 print(connection_method + ' : HTTPError %s.' % e.code)
-        except IOError as e:
+        except OSError as e:
             if debug_level > 0:
                 print(connection_method +
-                      ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                      f' : I/O error({e.errno}): {e.strerror}')
         except urllib2.URLError:
             if debug_level > 0:
                 print(connection_method + ' : URLError')
@@ -807,7 +807,7 @@ def check_url(url, debug_level=0, opener=None):
         html_source = urllib2.urlopen(url.encode('utf8')).read()
         if debug_level > 0:
             print(len(html_source))
-        if html_source != str(''):
+        if html_source != '':
             return str(html_source)
     except UnicodeEncodeError:
         if debug_level > 0:
@@ -842,7 +842,7 @@ def check_url(url, debug_level=0, opener=None):
             html_source = response.read()
             if debug_level > 0:
                 print(len(html_source))
-            if html_source != str(''):
+            if html_source != '':
                 return str(html_source)
         except UnicodeEncodeError:
             if debug_level > 0:
@@ -865,10 +865,10 @@ def check_url(url, debug_level=0, opener=None):
         except urllib2.HTTPError as e:
             if debug_level > 0:
                 print(connection_method + ' : HTTPError %s.' % e.code)
-        except IOError as e:
+        except OSError as e:
             if debug_level > 0:
                 print(connection_method +
-                      ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                      f' : I/O error({e.errno}): {e.strerror}')
         except urllib2.URLError:
             if debug_level > 0:
                 print(connection_method + ' : URLError')
@@ -884,10 +884,10 @@ def check_url(url, debug_level=0, opener=None):
         except ssl.CertificateError:
             if debug_level > 0:
                 print(connection_method + ' : CertificateError')
-    except IOError as e:
+    except OSError as e:
         if debug_level > 0:
             print(connection_method +
-                  ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                  f' : I/O error({e.errno}): {e.strerror}')
     except urllib2.URLError:
         if debug_level > 0:
             print(connection_method + ' : URLError')
@@ -912,7 +912,7 @@ def check_url(url, debug_level=0, opener=None):
         html_source = res.read()
         if debug_level > 0:
             print(connection_method + ' : text/html ' + str(len(html_source)))
-        if html_source != str(''):
+        if html_source != '':
             return str(html_source)
     except UnicodeEncodeError:
         if debug_level > 0:
@@ -946,7 +946,7 @@ def check_url(url, debug_level=0, opener=None):
             html_source = res.read()
             if debug_level > 0:
                 print(len(html_source))
-            if html_source != str(''):
+            if html_source != '':
                 return str(html_source)
         except UnicodeEncodeError:
             if debug_level > 0:
@@ -969,10 +969,10 @@ def check_url(url, debug_level=0, opener=None):
         except urllib2.HTTPError as e:
             if debug_level > 0:
                 print(connection_method + ' : HTTPError %s.' % e.code)
-        except IOError as e:
+        except OSError as e:
             if debug_level > 0:
                 print(connection_method +
-                      ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                      f' : I/O error({e.errno}): {e.strerror}')
         except urllib2.URLError:
             if debug_level > 0:
                 print(connection_method + ' : URLError')
@@ -988,10 +988,10 @@ def check_url(url, debug_level=0, opener=None):
         except ssl.CertificateError:
             if debug_level > 0:
                 print(connection_method + ' : CertificateError')
-    except IOError as e:
+    except OSError as e:
         if debug_level > 0:
             print(connection_method +
-                  ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                  f' : I/O error({e.errno}): {e.strerror}')
     except urllib2.URLError:
         if debug_level > 0:
             print(connection_method + ' : URLError')
@@ -1019,7 +1019,7 @@ def check_url(url, debug_level=0, opener=None):
         if debug_level > 0:
             print(connection_method + ' : ' + agent +
                   ' : ' + str(len(html_source)))
-        if html_source != str(''):
+        if html_source != '':
             return str(html_source)
     except UnicodeEncodeError:
         if debug_level > 0:
@@ -1057,7 +1057,7 @@ def check_url(url, debug_level=0, opener=None):
                 html_source = res.read()
                 if debug_level > 0:
                     print(len(html_source))
-                if html_source != str(''):
+                if html_source != '':
                     return str(html_source)
             except UnicodeEncodeError:
                 if debug_level > 0:
@@ -1075,7 +1075,7 @@ def check_url(url, debug_level=0, opener=None):
                     sock.close()
                     if debug_level > 0:
                         print(len(html_source))
-                    if html_source != str(''):
+                    if html_source != '':
                         return str(html_source)
                 except UnicodeError:
                     if debug_level > 0:
@@ -1092,10 +1092,10 @@ def check_url(url, debug_level=0, opener=None):
                 except urllib2.HTTPError as e:
                     if debug_level > 0:
                         print(connection_method + ' : HTTPError %s.' % e.code)
-                except IOError as e:
+                except OSError as e:
                     if debug_level > 0:
                         print(connection_method +
-                              ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                              f' : I/O error({e.errno}): {e.strerror}')
                 except urllib2.URLError:
                     if debug_level > 0:
                         print(connection_method + ' : URLError')
@@ -1129,10 +1129,10 @@ def check_url(url, debug_level=0, opener=None):
             except requests.exceptions.TooManyRedirects:
                 if debug_level > 0:
                     print(connection_method + ' : TooManyRedirects')
-            except IOError as e:
+            except OSError as e:
                 if debug_level > 0:
                     print(connection_method +
-                          ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                          f' : I/O error({e.errno}): {e.strerror}')
             except requests.exceptions.SSLError:
                 if debug_level > 0:
                     print(connection_method + ' : SSLError')
@@ -1151,10 +1151,10 @@ def check_url(url, debug_level=0, opener=None):
             except ssl.CertificateError:
                 if debug_level > 0:
                     print(connection_method + ' : CertificateError')
-    except IOError as e:
+    except OSError as e:
         if debug_level > 0:
             print(connection_method +
-                  ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                  f' : I/O error({e.errno}): {e.strerror}')
     except urllib2.URLError:
         if debug_level > 0:
             print(connection_method + ' : URLError')
@@ -1188,7 +1188,7 @@ def check_url(url, debug_level=0, opener=None):
         html_source = res.read()
         if debug_level > 0:
             print(len(html_source))
-        if html_source != str(''):
+        if html_source != '':
             return str(html_source)
     except UnicodeEncodeError:
         if debug_level > 0:
@@ -1223,7 +1223,7 @@ def check_url(url, debug_level=0, opener=None):
             html_source = res.read()
             if debug_level > 0:
                 print(len(html_source))
-            if html_source != str(''):
+            if html_source != '':
                 return str(html_source)
         except UnicodeEncodeError:
             if debug_level > 0:
@@ -1246,10 +1246,10 @@ def check_url(url, debug_level=0, opener=None):
         except urllib2.HTTPError as e:
             if debug_level > 0:
                 print(connection_method + ' : HTTPError %s.' % e.code)
-        except IOError as e:
+        except OSError as e:
             if debug_level > 0:
                 print(connection_method +
-                      ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                      f' : I/O error({e.errno}): {e.strerror}')
         except urllib2.URLError:
             if debug_level > 0:
                 print(connection_method + ' : URLError')
@@ -1265,10 +1265,10 @@ def check_url(url, debug_level=0, opener=None):
         except ssl.CertificateError:
             if debug_level > 0:
                 print(connection_method + ' : CertificateError')
-    except IOError as e:
+    except OSError as e:
         if debug_level > 0:
             print(connection_method +
-                  ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                  f' : I/O error({e.errno}): {e.strerror}')
     except urllib2.URLError:
         if debug_level > 0:
             print(connection_method + ' : URLError')
@@ -1292,7 +1292,7 @@ def check_url(url, debug_level=0, opener=None):
         html_source = res.read()
         if debug_level > 0:
             print(len(html_source))
-        if html_source != str(''):
+        if html_source != '':
             return str(html_source)
     except UnicodeEncodeError:
         if debug_level > 0:
@@ -1320,10 +1320,10 @@ def check_url(url, debug_level=0, opener=None):
             print(connection_method + ' : HTTPError %s.' % e.code)
         if e.code == 401:
             return "ok"    # http://www.nature.com/nature/journal/v442/n7104/full/nature04945.html
-    except IOError as e:
+    except OSError as e:
         if debug_level > 0:
             print(connection_method +
-                  ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                  f' : I/O error({e.errno}): {e.strerror}')
     except urllib2.URLError:
         if debug_level > 0:
             print(connection_method + ' : URLError')
@@ -1347,7 +1347,7 @@ def check_url(url, debug_level=0, opener=None):
         sock.close()
         if debug_level > 0:
             print(len(html_source))
-        if html_source != str(''):
+        if html_source != '':
             return str(html_source)
     except httplib.BadStatusLine:
         if debug_level > 0:
@@ -1361,7 +1361,7 @@ def check_url(url, debug_level=0, opener=None):
     except httplib.HTTPException:
         if debug_level > 0:
             print(connection_method + ' : HTTPException')
-    except IOError as e:
+    except OSError:
         if debug_level > 0:
             print(connection_method + ' : I/O error')
     except urllib2.URLError as e:
@@ -1398,7 +1398,7 @@ def check_url(url, debug_level=0, opener=None):
             sock.close()
             if debug_level > 0:
                 print(len(html_source))
-            if html_source != str(''):
+            if html_source != '':
                 return str(html_source)
         except UnicodeError:
             if debug_level > 0:
@@ -1415,10 +1415,10 @@ def check_url(url, debug_level=0, opener=None):
         except urllib2.HTTPError as e:
             if debug_level > 0:
                 print(connection_method + ' : HTTPError %s.' % e.code)
-        except IOError as e:
+        except OSError as e:
             if debug_level > 0:
                 print(connection_method +
-                      ' : I/O error({0}): {1}'.format(e.errno, e.strerror))
+                      f' : I/O error({e.errno}): {e.strerror}')
         except urllib2.URLError:
             if debug_level > 0:
                 print(connection_method + ' : URLError')
@@ -1484,29 +1484,11 @@ def check_url_page(html_source, url, debug_level=0):
                         break
                     is_broken_link = True
                     # Wikis : page vide à créer
-                    if sites_errors[e] == "Soit vous avez mal &#233;crit le titre" and url.find("wiki") != -1:
-                        if debug_level > 0:
-                            print(f"{url} : {sites_errors[e]}")
-                    elif sites_errors[e] == "Il n'y a pour l'instant aucun texte sur cette page." != -1 \
-                            and html_source.find("wiki") != -1:
-                        if debug_level > 0:
-                            print(f"{url} : {sites_errors[e]}")
-                    elif sites_errors[e] == "There is currently no text in this page." != -1 \
-                            and html_source.find("wiki") != -1:
-                        if debug_level > 0:
-                            print(f"{url} : {sites_errors[e]}")
-                    elif sites_errors[e] == "The page you requested cannot be found" \
-                            and url.find("restaurantnewsresource.com") == -1:
-                        if debug_level > 0:
-                            print(f"{url} : {sites_errors[e]}")
-                    elif sites_errors[e] == "Terme introuvable" != -1 and html_source.find("Site de l'ATILF") != -1:
-                        if debug_level > 0:
-                            print(f"{url} : {sites_errors[e]}")
-                    elif sites_errors[e] == "Cette forme est introuvable !" != -1 \
-                            and html_source.find("Site de l'ATILF") != -1:
-                        if debug_level > 0:
-                            print(f"{url} : {sites_errors[e]}")
-                    elif sites_errors[e] == "Sorry, no matching records for query" != -1 \
+                    if sites_errors[e] == "Soit vous avez mal &#233;crit le titre" and url.find("wiki") != -1 or sites_errors[e] == "Il n'y a pour l'instant aucun texte sur cette page." != -1 \
+                            and html_source.find("wiki") != -1 or sites_errors[e] == "There is currently no text in this page." != -1 \
+                            and html_source.find("wiki") != -1 or sites_errors[e] == "The page you requested cannot be found" \
+                            and url.find("restaurantnewsresource.com") == -1 or sites_errors[e] == "Terme introuvable" != -1 and html_source.find("Site de l'ATILF") != -1 or sites_errors[e] == "Cette forme est introuvable !" != -1 \
+                            and html_source.find("Site de l'ATILF") != -1 or sites_errors[e] == "Sorry, no matching records for query" != -1 \
                             and html_source.find("ATILF - CNRS") != -1:
                         if debug_level > 0:
                             print(f"{url} : {sites_errors[e]}")
@@ -1532,7 +1514,7 @@ def check_url_page(html_source, url, debug_level=0):
         if debug_level > 0:
             print(e)
         is_broken_link = False
-    except IOError as e:
+    except OSError as e:
         if debug_level > 0:
             print(e)
                     # print('I/O error({0}): {1}'.format(e.errno, e.strerror) + ' lors de la lecture')

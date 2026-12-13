@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script formate les pages de la Wikiversité :
 1) Il retire les clés de tri devenues inutiles.
@@ -14,8 +13,10 @@ TODO:
 import os
 import re
 import sys
+
 import pywikibot
-from pywikibot import config, Page
+from pywikibot import Page, config
+
 # JackBot
 dir_src = os.path.dirname(__file__)
 sys.path.append(dir_src)
@@ -145,14 +146,14 @@ def treat_page(page):
         if debug_level > 1:
             print(' Balises désuètes <center>')
         ''' Solution 1 : bug d'inclusion dans les modèles (qui demandent "|1=")
-        regex = r'<div *style *= *"? *text\-align: *center;? *"? *>((?!div).*)</div>'
+        regex = r'<div *style *= *"? *text\\-align: *center;? *"? *>((?!div).*)</div>'
         if re.search(regex, page_content):
             page_content = re.sub(regex, r'{{centrer|1=\1}}', page_content)
-        regex = r'<div *style *= *"? *text\-align: *right;? *"? *>((?!div).*)</div>'
+        regex = r'<div *style *= *"? *text\\-align: *right;? *"? *>((?!div).*)</div>'
         if re.search(regex, page_content):
             page_content = re.sub(regex, r'{{droite|1=\1}}', page_content)
             Solution 2 : absconse
-        regex = r'<div *style *= *"? *text\-align: *center;? *"? *>({{[Ee]ncadre\|)((?!div).*)</div>'
+        regex = r'<div *style *= *"? *text\\-align: *center;? *"? *>({{[Ee]ncadre\\|)((?!div).*)</div>'
         if re.search(regex, page_content):
             page_content = re.sub(regex, r'\1class=center|\2', page_content)
             Solution 3 : modèle connu sur WP
@@ -619,7 +620,7 @@ def main(*args) -> int:
             p.pages_by_file(f'lists/articles_{site_language}_{site_family}.txt')
         elif sys.argv[1] in ['-dump', '-xml']:
             regex = sys.argv[2] if len(sys.argv) > 2 else r'text-align'
-            p.page_by_xml(site_language + site_family + '\-.*xml', regex)
+            p.page_by_xml(site_language + site_family + r'\-.*xml', regex)
         elif sys.argv[1] == '-u':
             p.pages_by_user(f'User:{username}')
         elif sys.argv[1] in ['-search', '-s', '-r']:

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 TODO: common Wiktionaries interfaces in OOP
 """
@@ -7,12 +6,15 @@ TODO: common Wiktionaries interfaces in OOP
 
 import collections
 import re
+
 import pywikibot
+from fr_wiktionary_old_templates import *
+from fr_wiktionary_templates import *
+from languages import *
+
 # JackBot
 from lib import *
-from languages import *
-from fr_wiktionary_templates import *
-from fr_wiktionary_old_templates import *
+
 anagrams_max_length = 4 # TODO: from dump otherwise 5 chars > 5 min & 8 chars > 1 h per page)
 languagesWithoutGender = ['en', 'ja', 'ko', 'zh']
 
@@ -273,7 +275,7 @@ def count_definitions(page_content):
         return 0
     definitions = definitions.split('\n')
     return sum(
-        definition[:1] == '#' and definition[:2] not in [u'#:', '#*']
+        definition[:1] == '#' and definition[:2] not in ['#:', '#*']
         for definition in definitions
     )
 
@@ -373,10 +375,7 @@ def get_pronunciation_from_fr(page_content, language_code):
         if debug_level > 0:
             print(f' paramètres : {parameters}')
 
-        if template == 'fr-accord-comp':
-            # pronunciation = get_parameter(template, 3)
-            pass
-        elif template == 'fr-accord-comp-mf':
+        if template == 'fr-accord-comp' or template == 'fr-accord-comp-mf':
             # pronunciation = get_parameter(template, 3)
             pass
         elif template == 'fr-accord-eur':
@@ -394,13 +393,7 @@ def get_pronunciation_from_fr(page_content, language_code):
         elif template == 'fr-accord-mf':
             pronunciation = get_parameter(template, 'pron')
         # TODO
-        elif template == 'fr-accord-mf-ail':
-            # pronunciation = get_parameter(template, 2)
-            pass
-        elif template == 'fr-accord-mf-al':
-            # pronunciation = get_parameter(template, 2)
-            pass
-        elif template == 'fr-accord-oux':
+        elif template == 'fr-accord-mf-ail' or template == 'fr-accord-mf-al' or template == 'fr-accord-oux':
             # pronunciation = get_parameter(template, 2)
             pass
         elif template == 'fr-accord-personne':
@@ -575,7 +568,7 @@ def add_line(page_content, language_code, section_name, line_content):
             if debug_level > d:
                 print(
                     f' ajout de la sous-section : {section_name} dans une section inconnue'
-                    + f' (car {len(sections)} = {str(section_to_add_order)})\n'
+                    + f' (car {len(sections)} = {section_to_add_order!s})\n'
                 )
             return page_content
 
@@ -696,7 +689,7 @@ def add_section(
         o -= 1
     if debug_level > d:
         print(
-            f' while {str(section_order)} <= {str(section_to_add_order)} and {o} < {len(sections_in_page)} and {sections_in_page[o][0]} != langue'
+            f' while {section_order!s} <= {section_to_add_order!s} and {o} < {len(sections_in_page)} and {sections_in_page[o][0]} != langue'
         )
 
     section_limit = sections_in_page[o][0]
@@ -713,7 +706,7 @@ def add_section(
     if section_limit == section_name:
         if debug_level > d:
             print(
-                f' ajout dans la sous-section existante "{section_name}" (car {str(section_order)} = {str(section_to_add_order)})\n'
+                f' ajout dans la sous-section existante "{section_name}" (car {section_order!s} = {section_to_add_order!s})\n'
             )
     elif section_name not in ['catégorie', 'clé de tri']:
         section_to_add = '\n\n' + section_level + \
@@ -721,7 +714,7 @@ def add_section(
         if section_to_add_order >= section_order:
             if debug_level > d:
                 print(
-                    f' ajout de la sous-section "{section_name}" après "{section_limit}" (car {str(section_to_add_order)} > {str(section_order)})'
+                    f' ajout de la sous-section "{section_name}" après "{section_limit}" (car {section_to_add_order!s} > {section_order!s})'
                 )
             regex = r'{{S\|' + section_limit + r'[\|}]'
             s = re.search(regex, language_section)
@@ -782,7 +775,7 @@ def add_section(
         else:
             if debug_level > d:
                 print(
-                    f' ajout de "{section_name}" avant "{section_limit}" (car {str(section_to_add_order)} < {str(section_order)})'
+                    f' ajout de "{section_name}" avant "{section_limit}" (car {section_to_add_order!s} < {section_order!s})'
                 )
             regex = r'\n=* *{{S\|' + section_limit
             s = re.search(regex, language_section)
@@ -835,7 +828,7 @@ def add_pronunciation(page_content, language_code, section, line_content):
     if section_number == len(sections):
         if debug_level > 0:
             print(f' ajout de {section} dans une section inconnue')
-            print(f'  (car {len(sections)} = {str(section_number)})')
+            print(f'  (car {len(sections)} = {section_number!s})')
         return page_content
 
     # Recherche de l'ordre réel de la section à ajouter
@@ -853,7 +846,7 @@ def add_pronunciation(page_content, language_code, section, line_content):
     while o < len(sections_in_page) and sections_in_page[o][0] != 'langue' \
             and get_order_by_section_name(sections_in_page[o][0]) <= section_number:
         if debug_level > 0:
-            print(f' {sections_in_page[o][0]} {str(get_order_by_section_name(sections_in_page[o][0]))}')
+            print(f' {sections_in_page[o][0]} {get_order_by_section_name(sections_in_page[o][0])!s}')
         o += 1
     if debug_level > 0:
         print(f' {len(sections_in_page)} >? {o}')
@@ -894,8 +887,8 @@ def add_pronunciation(page_content, language_code, section, line_content):
         if debug_level > 1:
             print(f' position O : {o}')
         if debug_level > 0:
-            print(f' ajout de "{section}" avant "{repr(section_limit)}"')
-            print(f'  (car {str(get_order_by_section_name(section_limit))} > {str(section_number)})')
+            print(f' ajout de "{section}" avant "{section_limit!r}"')
+            print(f'  (car {get_order_by_section_name(section_limit)!s} > {section_number!s})')
 
         # Ajout après la section trouvée
         if language_section.find('{{S|' + sections_in_page[o][0]) == -1:
@@ -1004,7 +997,7 @@ def get_order_by_section_name(section):
         print(e)
         section_order = 2  # Grammatical natures (ex: nom)
     if debug_level > 0:
-        print(f'  {section} ({str(s)}e) : ordre {section_order}')
+        print(f'  {section} ({s!s}e) : ordre {section_order}')
     return section_order
 
 
@@ -1019,7 +1012,7 @@ def get_level_by_section_name(section):
         print(e)
         section_level = '==='  # Grammatical natures (ex: === {{S|nom)
     if debug_level > 0:
-        print(f'  {section} ({str(s)}e) : ordre {section_level}')
+        print(f'  {section} ({s!s}e) : ordre {section_level}')
     return section_level
 
 
@@ -1309,7 +1302,7 @@ def sort_translations(page_content, summary):
         if debug_level > 2:
             input(page_content)
         if debug_level > 1:
-            print('')
+            print()
     page_content = final_page_content + page_content
 
     if summary2 != '':
@@ -1386,9 +1379,7 @@ def get_language_code_by_name(language_code):
         language_code = 'fr'
     elif language_code == 'Scots':
         language_code = 'sco'
-    elif language_code == 'Chinese':
-        language_code = 'zh'
-    elif language_code == 'Mandarin':
+    elif language_code == 'Chinese' or language_code == 'Mandarin':
         language_code = 'zh'
     elif language_code == 'Japanese':
         language_code = 'ja'
@@ -3082,16 +3073,12 @@ def treat_verb_inflexion(page_content, final_page_content, summary, current_page
                                                                           + len('fr-verbe-flexion'):]
                     elif page_content2.find('ind.p.1s=oui') != -1 and page_content2.find('ind.p.3s=oui') != -1 \
                             and page_content2.find('sub.p.1s=oui') == -1 and page_content2.find('sub.p.3s=oui') == -1\
-                            and page_content2.find('imp.p.2s=oui') != -1:
-                        page_content = page_content[:page_content.find('ind.p.3s=oui')+len('ind.p.3s=oui')] \
-                            + '|sub.p.1s=oui|sub.p.3s=oui|imp.p.2s=oui' \
-                            + page_content[page_content.find('ind.p.3s=oui')+len('ind.p.3s=oui'):]
-                    elif page_content2.find('ind.p.1s=oui') != -1 and page_content2.find('ind.p.3s=oui') != -1 \
+                            and page_content2.find('imp.p.2s=oui') != -1 or page_content2.find('ind.p.1s=oui') != -1 and page_content2.find('ind.p.3s=oui') != -1 \
                             and page_content2.find('sub.p.1s=oui') == -1 and page_content2.find('sub.p.3s=oui') == -1 \
                             and page_content2.find('imp.p.2s=oui') == -1:
                         page_content = page_content[:page_content.find('ind.p.3s=oui')+len('ind.p.3s=oui')] \
-                            + '|sub.p.1s=oui|sub.p.3s=oui|imp.p.2s=oui' + page_content[page_content.find('ind.p.3s=oui')
-                                                                                       + len('ind.p.3s=oui'):]
+                            + '|sub.p.1s=oui|sub.p.3s=oui|imp.p.2s=oui' \
+                            + page_content[page_content.find('ind.p.3s=oui')+len('ind.p.3s=oui'):]
                     elif page_content2.find('ind.p.1s=oui') != -1 and page_content2.find('ind.p.3s=oui') == -1 \
                             and page_content2.find('sub.p.1s=oui') == -1 and page_content2.find('sub.p.3s=oui') == -1 \
                             and page_content2.find('imp.p.2s=oui') == -1:
@@ -3632,7 +3619,7 @@ def treat_translations(page_content, final_page_content, summary, end_position, 
             msg = f' remote wiki page: {external_page_name}'
             try:
                 print(msg)
-            except UnicodeEncodeError as e:
+            except UnicodeEncodeError:
                 # Python 2 only
                 print(msg.encode(config.console_encoding, 'replace'))
 
@@ -3770,7 +3757,7 @@ def add_anagrams(page_content, summary, page_name, language_code):
                     page_content = page_content[:re.search(regex,
                                                            page_content).start()] + '\n=== {{S|anagrammes}} ===\n' + anagrams_list + '\n'\
                         + page_content[re.search(regex, page_content).start():]
-                except BaseException as e:
+                except BaseException:
                     if debug_level > 0:
                         print('pb regex interwiki')
             else:
@@ -3968,9 +3955,7 @@ def add_languages_codes_to_each_template(
             break
         final_page_content = final_page_content + page_content[:start_position + 2]
         page_content = page_content[start_position + 2:]
-        if page_content.find("|") > page_content.find('}}'):
-            end_position = page_content.find('}}')
-        elif page_content.find("|") == -1:
+        if page_content.find("|") > page_content.find('}}') or page_content.find("|") == -1:
             end_position = page_content.find('}}')
         else:
             end_position = page_content.find("|")
@@ -4236,7 +4221,7 @@ def add_languages_codes_to_each_template(
 
             # Templates with "lang="
             elif current_template in templates_with_language_at_lang + etymology_templates_with_language_at_lang \
-                + [u'écouter', 'équiv-pour', 'exemple']:
+                + ['écouter', 'équiv-pour', 'exemple']:
                 final_page_content, page_content = add_language_code_with_named_parameter_to_template(
                     final_page_content,
                     page_content,

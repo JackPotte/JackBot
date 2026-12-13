@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script traduit les noms et paramètres de ces modèles en français (ex : {{cite web|title=}} par {{lien web|titre=}})
 TODO handle more errors from https://wstat.fr/template/info/Article
@@ -7,6 +6,7 @@ TODO handle more errors from https://wstat.fr/template/info/Article
 
 
 import re
+
 import pywikibot
 from page_functions import *
 from templates_translator_list import *
@@ -202,9 +202,7 @@ def translate_template_parameters(current_template):
 
         elif old_param[p] == 'en ligne le':
             if 'archiveurl' not in current_template and 'archive url' not in current_template \
-                    and 'archive-url' not in current_template:
-                continue
-            elif 'archivedate' in current_template or 'archive date' in current_template \
+                    and 'archive-url' not in current_template or 'archivedate' in current_template or 'archive date' in current_template \
                     or 'archive-date' in current_template:
                 continue
             elif debug_level > 0:
@@ -297,14 +295,14 @@ def translate_template_parameters(current_template):
             regex = r'(\| *)' + re.escape(old_param[p]) + r'( *=)'
             current_template = re.sub(regex, r'\1' + fr_name + r'\2', current_template)
 
-    current_template = current_template.replace('|=', u'|')
-    current_template = current_template.replace('| =', u'|')
-    current_template = current_template.replace('|  =', u'|')
-    current_template = current_template.replace('|}}', u'}}')
-    current_template = current_template.replace('| }}', u'}}')
+    current_template = current_template.replace('|=', '|')
+    current_template = current_template.replace('| =', '|')
+    current_template = current_template.replace('|  =', '|')
+    current_template = current_template.replace('|}}', '}}')
+    current_template = current_template.replace('| }}', '}}')
     has_included_template = current_template.find('{{') != -1
     if not has_included_template and '{{date' not in current_template:
-        current_template = current_template.replace('||', u'|')
+        current_template = current_template.replace('||', '|')
 
     return current_template
 
@@ -458,7 +456,7 @@ def get_valid_language_code(language_code):
             print(e)
         except pywikibot.exceptions.LockedPageError as e:
             print(e)
-        except pywikibot.exceptions.IsRedirectPageError as e:
+        except pywikibot.exceptions.IsRedirectPageError:
             template_page_content = template_page.get(get_redirect=True)
         if debug_level > 1:
             print(template_page_content)
@@ -472,7 +470,7 @@ def translate_dates(current_page):
     for date_parameter in DATE_PARAMETERS:
         for m in range(1, month_line + 1):
             if debug_level > 1:
-                print(f'Month {str(m)}')
+                print(f'Month {m!s}')
                 print(months_translations[m][1])
             if debug_level > 1:
                 print(f'Research {date_parameter} = {months_translations[m][1]}')
@@ -517,7 +515,7 @@ def translate_languages(current_page):
         print('\ntranslate_languages()')
     for l in range(1, languages_line + 1):
         if debug_level > 1:
-            print(f'Langue {str(l)}')
+            print(f'Langue {l!s}')
             print(languages_translations[l][1])
         current_page = re.sub(r'(\| *langue *= *)' + languages_translations[l][1] + r'( *[<|\||\n\t|}])',
                               r'\1' + languages_translations[l][2] + r'\2', current_page)
@@ -541,7 +539,7 @@ def translate_access(current_page):
         print('\ntranslate_access()')
     for l in range(1, access_line + 1):
         if debug_level > 1:
-            print(f'Access {str(l)}')
+            print(f'Access {l!s}')
             print(access_translations[l][1])
         current_page = re.sub(r'(\| *accès (?:url|doi|hdl) *= *)' + access_translations[l][1] + r'( *[<|\||\n\t|}])',
                               r'\1' + access_translations[l][2] + r'\2', current_page)

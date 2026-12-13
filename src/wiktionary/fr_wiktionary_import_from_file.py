@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script importe les définitions dans le Wiktionnaire depuis un fichier
 """
@@ -7,24 +6,26 @@ Ce script importe les définitions dans le Wiktionnaire depuis un fichier
 
 import os
 import sys
-import pywikibot
+
 from pywikibot import *
+
 # JackBot
 dir_wt = os.path.dirname(__file__)
 dir_src = os.path.dirname(dir_wt)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
 sys.path.append(os.path.join(dir_src, 'wiktionary'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from fr_wiktionary_functions import *
+from fr_wiktionary_templates import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 from wiktionary import *
-from fr_wiktionary_functions import *
-from fr_wiktionary_templates import *
 
 debug_level = 0
 debug_aliases = ['-debug', '-d']
@@ -125,7 +126,7 @@ def treatPage(line):
         definition = definition[:-1]
     definition += reference + '.\n'
     if l[i['Exemples 1']] != '':
-        definition += u"#* ''" + l[i['Exemples 1']] + u"''\n"
+        definition += "#* ''" + l[i['Exemples 1']] + "''\n"
 
     if l[i['Définition 2']] != '':
         definition += f'# {domain}'
@@ -140,7 +141,7 @@ def treatPage(line):
             definition = definition[:-1]
         definition += reference + '.\n'
         if l[i['Exemples 2']] != '':
-            definition += u"#* ''" + l[i['Exemples 2']] + u"''\n"
+            definition += "#* ''" + l[i['Exemples 2']] + "''\n"
 
         if l[i['Définition 3']] != '':
             definition += f'# {domain}'
@@ -155,7 +156,7 @@ def treatPage(line):
                 definition = definition[:-1]
             definition += reference + '.\n'
             if l[i['Exemples 3']] != '':
-                definition += u"#* ''" + l[i['Exemples 3']] + u"''\n"
+                definition += "#* ''" + l[i['Exemples 3']] + "''\n"
     definition = definition.replace('  ', ', ')
 
     current_page_content = get_content_from_page(page, 'All')
@@ -171,7 +172,7 @@ def treatPage(line):
             page_content += etymology + '\n'
         page_content += '\n'
         page_content += f'=== {natureTemplate}' + '}} ===\n'
-        page_content += u"'''{{subst:PAGENAME}}'''"
+        page_content += "'''{{subst:PAGENAME}}'''"
         if l[i['Catégorie grammaticale']][-2:] == 'm.':
             page_content += ' {{m}}'
         if l[i['Catégorie grammaticale']][-2:] == 'f.':
@@ -260,7 +261,6 @@ set_fr_wiktionary_functions_globals(debug_level, site, username)
 
 
 def main(*args) -> int:
-    from lib import html2unicode
     with open(f'lists/articles_{site_language}_{site_family}_CFC.csv', 'r') as pagesList:
         while 1:
             line = pagesList.readline().decode(config.console_encoding, 'replace')

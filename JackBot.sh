@@ -3,7 +3,7 @@
 #== PWB native scripts ==
 #python core/pwb.py replace       -lang:commons -family:commons -file:articles_commons_txt "[[Category:PDF Wikibooks]]" "[[Category:English Wikibooks PDF]]"
 #python core/pwb.py replace       -lang:fr -family:wikibooks -search " renvoit " " renvoie "
-#python core/pwb.py replace       -lang:fr -family:wikipedia -ns:0 -search "février 20222" "février 2022"
+#python core/pwb.py replace       -lang:fr -family:wikipedia -ns:0 "février 20222" "février 2022" -search:"insource: /février 20222/"
 #python core/pwb.py replace       -lang:fr -family:wikipedia -ns:0 "2 février 0222" "février 2022" -search:"insource: /2 février 0222/"
 #python core/pwb.py replace       -lang:en -family:wiktionary -page:na -regex "(\([^)}\n]*{{ISBN\|[^)}\n]+}})\n" "\1)\n"
 #python core/pwb.py replace       -lang:en -family:wiktionary -search:"insource: /\([^\n)]+ISBN[^)]+\n/" -regex "(\([^)}\n]*{{ISBN\|[^)}\n]+}})([^)}\n]+)\n" "\1)\2\n"

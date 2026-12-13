@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script importe les sons de Commons dans le Wiktionnaire en français
 """
@@ -7,24 +6,27 @@ Ce script importe les sons de Commons dans le Wiktionnaire en français
 import os
 import re
 import sys
+
 import pywikibot
-from pywikibot import config, Page
+from pywikibot import Page, config
+
 # JackBot
 dir_wt = os.path.dirname(__file__)
 dir_src = os.path.dirname(dir_wt)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
 sys.path.append(os.path.join(dir_src, 'wiktionary'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from fr_wiktionary_functions import *
+from fr_wiktionary_templates import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 from wiktionary import *
-from fr_wiktionary_functions import *
-from fr_wiktionary_templates import *
 
 debug_level = 0
 debug_aliases = ['-debug', '-d']
@@ -167,7 +169,7 @@ def treat_page(page):
         return
 
     # TODO get_word_region_by_user()
-    '''
+    r'''
     TODO: pronunciation = get_pronunciation_from_article(current_page_content)
     regex = r'{{pron\|[^\}|]*\|' + language_code + '}}'
     if re.compile(regex).search(current_page_content):
@@ -322,7 +324,7 @@ def main(*args) -> int:
             p.pages_by_file(f'lists/articles_{site_language}_{site_family}.txt')
         elif sys.argv[1] in ['-dump', '-xml']:
             regex = sys.argv[2] if len(sys.argv) > 2 else r''
-            p.page_by_xml(site_language + site_family + '\-.*xml', regex)
+            p.page_by_xml(site_language + site_family + r'\-.*xml', regex)
         elif sys.argv[1] == '-u':
             p.pages_by_user(f'User:{username}')
         elif sys.argv[1] in ['-search', '-s', '-r']:

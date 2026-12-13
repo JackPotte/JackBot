@@ -1,10 +1,9 @@
 #!/usr/bin/env python
-# coding: utf-8
 
 
 try:
-    from html2unicode import *
     from default_sort import *
+    from html2unicode import *
     from hyperlynx import *
     from languages import *
     from page_functions import *

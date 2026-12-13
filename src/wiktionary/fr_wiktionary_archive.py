@@ -1,5 +1,4 @@
 #!/usr/bin/python
-# coding: utf-8
 """
 Ce script archive des pages de discussion
 TODO merge into TalkArchiver when debugged
@@ -11,24 +10,27 @@ import os
 import re
 import sys
 import time
+
 import pywikibot
 from pywikibot import *
+
 # JackBot
 dir_wt = os.path.dirname(__file__)
 dir_src = os.path.dirname(dir_wt)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
 sys.path.append(os.path.join(dir_src, 'wiktionary'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from fr_wiktionary_functions import *
+from fr_wiktionary_templates import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 from wiktionary import *
-from fr_wiktionary_functions import *
-from fr_wiktionary_templates import *
 
 # Global variables
 debug_level = 0
@@ -67,7 +69,7 @@ def treat_page_by_name(page_name, waiting_time_before_archiving=3):
     inactivity_duration = (now - latest_rev).days
     if wait_after_humans and inactivity_duration < waiting_time_before_archiving:
         if debug_level > 0:
-            print(f' The page has been modified in the last days: {str(inactivity_duration)}')
+            print(f' The page has been modified in the last days: {inactivity_duration!s}')
         return
 
     if not page.exists():

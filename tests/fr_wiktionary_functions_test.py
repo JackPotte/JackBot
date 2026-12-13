@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-# coding: utf-8
 
 import os
 import sys
 import unittest
+
 # JackBot
 dir_test = os.path.dirname(__file__)
 dir_jb = os.path.dirname(dir_test)
@@ -11,11 +11,11 @@ dir_src = os.path.join(dir_jb, 'src')
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
 sys.path.append(os.path.join(dir_src, 'wiktionary'))
+from fr_wiktionary_functions import *
+from fr_wiktionary_templates import *
 from lib import *
 from page_functions import *
 from wiktionary import *
-from fr_wiktionary_functions import *
-from fr_wiktionary_templates import *
 
 
 class TestFrWiktionary(unittest.TestCase):

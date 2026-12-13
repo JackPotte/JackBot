@@ -1,27 +1,29 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 Ce script importe les flexions d'un Wiktionary dans un autre où le lemme se trouve
 """
 
 import os
 import sys
-from pywikibot import config, Page
+
+from pywikibot import Page, config
+
 # JackBot
 dir_wt = os.path.dirname(__file__)
 dir_src = os.path.dirname(dir_wt)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
 sys.path.append(os.path.join(dir_src, 'wiktionary'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from fr_wiktionary_functions import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 from wiktionary import *
-from fr_wiktionary_functions import *
 
 # Global variables
 debug_level = 0
@@ -229,7 +231,7 @@ def main(*args) -> int:
             p.pages_by_file(f'lists/articles_{site_language}_{site_family}.txt')
         elif sys.argv[1] in ['-dump', '-xml']:
             regex = sys.argv[2] if len(sys.argv) > 2 else r''
-            p.page_by_xml(site_language + site_family + '\-.*xml', regex)
+            p.page_by_xml(site_language + site_family + r'\-.*xml', regex)
         elif sys.argv[1] == '-u':
             p.pages_by_user(f'User:{username}')
         elif sys.argv[1] in ['-search', '-s', '-r']:

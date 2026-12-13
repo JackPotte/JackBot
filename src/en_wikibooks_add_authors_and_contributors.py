@@ -1,13 +1,14 @@
 #!/usr/bin/env python
-# coding: utf-8
 """
 This script adds authors and contributors in the wikibooks
 """
+import os
+import sys
+
 import pywikibot
 import requests
 from bs4 import BeautifulSoup
-import os
-import sys
+
 # JackBot
 dir_src = os.path.dirname(__file__)
 sys.path.append(dir_src)

@@ -1,25 +1,27 @@
 #!/usr/bin/env python
-# coding: utf-8
 
 
 import os
 import sys
-from pywikibot import config, Page, User
+
+from pywikibot import Page, config
+
 # JackBot
 dir_wt = os.path.dirname(__file__)
 dir_src = os.path.dirname(dir_wt)
 sys.path.append(dir_src)
 sys.path.append(os.path.join(dir_src, 'lib'))
 sys.path.append(os.path.join(dir_src, 'wiktionary'))
-from lib import *
-from html2unicode import *
 from default_sort import *
+from fr_wiktionary_functions import *
+from html2unicode import *
 from hyperlynx import *
 from languages import *
 from page_functions import *
 from PageProvider import *
+
+from lib import *
 from wiktionary import *
-from fr_wiktionary_functions import *
 
 # Global variables
 debug_level = 0
@@ -82,7 +84,7 @@ def treat_page(page):
 
     for m in range(len(templates)):
         if debug_level > 1:
-            print(f' début du for {str(m)}, recherche du modèle : {templates[m]}')
+            print(f' début du for {m!s}, recherche du modèle : {templates[m]}')
 
         if (
             singular_page.find(f'{templates[m]}|') == -1
@@ -236,7 +238,7 @@ def treat_page(page):
             if debug_level > 1:
                 print('  Fin du while')
         if debug_level > 1:
-            print(f' Fin du for {str(m)}')
+            print(f' Fin du for {m!s}')
 
 
 def getWordPlural(page_content, page_name, current_template):
