@@ -123,7 +123,7 @@ def time_after_last_edition(page):
 
 def has_more_than_time(page, time_after_last_edition=60):  # minutes
     if page.exists():
-        date_now = datetime.datetime.now(datetime.UTC)
+        date_now = datetime.datetime.now(datetime.timezone.utc)
         max_date = date_now - \
             datetime.timedelta(minutes=time_after_last_edition)
         has_more_than_time = str(
