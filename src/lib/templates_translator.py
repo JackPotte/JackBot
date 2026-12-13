@@ -97,7 +97,7 @@ DATE_PARAMETERS = ['date', 'mois', 'consulté le', 'en ligne le']
 # DATE_PARAMETERS_OLD = ['dts', 'Dts', 'date triable', 'Date triable']
 FRENCH_MONTHS = ("janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre")
 DATE_PATTERN = re.compile(
-    rf"\b({FRENCH_MONTHS})\s+(\d{{1,2}})(?:er)?\s*,?\s*(\d{{4}})\b",
+    rf"\b({FRENCH_MONTHS})\s+(\d{{1,2}})(?!\d)(?:er)?\s*,?\s*(\d{{4}})(?!\d)",
     flags=re.IGNORECASE,
 )
 PATTERN_PARAM = re.compile(
