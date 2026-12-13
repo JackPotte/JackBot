@@ -561,6 +561,11 @@ sections.append('attestations')
 sections_level.append('====')
 sections_order.append(7)
 
+templates.append('attest')
+sections.append('attestations')
+sections_level.append('====')
+sections_order.append(7)
+
 templates.append('-holo-')
 sections.append('holonymes')
 sections_level.append('====')
