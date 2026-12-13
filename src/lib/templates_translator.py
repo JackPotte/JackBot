@@ -93,6 +93,17 @@ access_translations[3][2] = 'limité'
 access_translations[4][1] = 'subscription'
 access_translations[4][2] = 'payant'
 
+DATE_PARAMETERS = ['date', 'mois', 'consulté le', 'en ligne le']
+# DATE_PARAMETERS_OLD = ['dts', 'Dts', 'date triable', 'Date triable']
+FRENCH_MONTHS = ("janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre")
+DATE_PATTERN = re.compile(
+    rf"\b({FRENCH_MONTHS})\s+(\d{{1,2}})(?:er)?\s*,?\s*(\d{{4}})\b",
+    flags=re.IGNORECASE,
+)
+PATTERN_PARAM = re.compile(
+    r"(?P<prefix>\| *(?:(?P<name>[^|=}]+?) *= *)?)(?P<value>[^|}]*?)(?= *[}|])"
+)
+
 
 def set_globals_translator(my_debug_level, my_site, my_username):
     global debug_level
@@ -457,47 +468,48 @@ def get_valid_language_code(language_code):
 def translate_dates(current_page):
     if debug_level > 1:
         print('\ntranslate_dates()')
-    date_parameters = ['date', 'mois', 'consulté le', 'en ligne le', 'dts', 'Dts', 'date triable', 'Date triable']
-    for m in range(1, month_line + 1):
-        if debug_level > 1:
-            print(f'Month {str(m)}')
-            print(months_translations[m][1])
-        for p in range(1, len(date_parameters)):
+
+    for date_parameter in DATE_PARAMETERS:
+        for m in range(1, month_line + 1):
             if debug_level > 1:
-                print('Recherche de ' + date_parameters[p] + ' *=[ ,0-9]*)' + months_translations[m][1])
-            if p > 4:
-                current_page = re.sub(
-                    r'({{ *' + date_parameters[p] + r'[^}]+)' + months_translations[m][1] + r'([^}]+}})',
-                    r'\1' + months_translations[m][2] + r'\2',
-                    current_page)
-                current_page = re.sub(
-                    r'({{ *' + date_parameters[p] + r'[^}]+)(\|[ 0-9][ 0-9][ 0-9][ 0-9])\|' +
-                    months_translations[m][2] + r'(\|[ 0-9][ 0-9])}}', r'\1\3|' + months_translations[m][2] + r'\2}}',
-                    current_page)
-            else:
-                current_page = re.sub(
-                    r'(\| *' + date_parameters[p] + r' *=[ ,0-9]*)' + months_translations[m][1] +
-                    r'([ ,0-9]*\.? *[<|\||\n\t|}])', r'\1' + months_translations[m][2] + r'\2',
-                    current_page)
-                current_page = re.sub(
-                    r'(\| *' + date_parameters[p] + r' *=[ ,0-9]*)' + months_translations[m][1][:1].lower() +
+                print(f'Month {str(m)}')
+                print(months_translations[m][1])
+            if debug_level > 1:
+                print(f'Research {date_parameter} = {months_translations[m][1]}')
+            current_page = re.sub(
+                r'(\| *' + date_parameter + r' *=[ ,0-9]*)' + months_translations[m][1] +
+                    r'([ ,0-9]*\.? *[<|\||\n\t|}])',
+                r'\1' + months_translations[m][2] + r'\2',
+                current_page)
+            current_page = re.sub(
+                r'(\| *' + date_parameter + r' *=[ ,0-9]*)' + months_translations[m][1][:1].lower() +
                     months_translations[m][1][1:] + r'([ ,0-9]*\.? *[<|\||\n\t|}])',
-                    r'\1' + months_translations[m][2] + r'\2',
-                    current_page)
+                r'\1' + months_translations[m][2] + r'\2',
+                current_page)
 
-                # TODO Date order: jj mm aaaa
-                if debug_level > 1:
-                    regex = (r'(\| *' + date_parameters[p] + r' *= *)' + months_translations[m][2] +
-                             r' *([0-9]+), *([0-9]+)\.? *([<|\||\n\t|}])')
-                    print('Recherche de ' + regex)
-                    current_page = re.sub(
-                        regex,
-                        r'\1' + r'\2' + r' ' +  months_translations[m][2] + r' ' + r'\3' + r'\4',
-                        current_page)  # trim('\3') does not work
-
-                # TODO print('Recherche de ' + date_parameters[p] + ' *= *' + months_translations[m][1] + '[ ,0-9]*')
+    current_page = fix_date_order(current_page)
 
     return current_page
+
+
+def fix_date(text: str, name: str | None = None) -> str:
+    if name is not None and name not in DATE_PARAMETERS:
+        return text
+
+    def remplacer(m: re.Match) -> str:
+        month, day, year = m.group(1).lower(), int(m.group(2)), m.group(3)
+        return f"{day} {month} {year}"
+
+    return DATE_PATTERN.sub(remplacer, text)
+
+
+def fix_date_order(text: str) -> str:
+    def replace(m: re.Match) -> str:
+        name = m.group("name")
+        name = name.strip().lower() if name else None
+        return m.group("prefix") + fix_date(m.group("value"), name)
+
+    return PATTERN_PARAM.sub(replace, text)
 
 
 def translate_languages(current_page):
